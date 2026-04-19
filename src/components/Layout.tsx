@@ -82,6 +82,9 @@ export default function Layout({ children }: { children: ReactNode }) {
 
             {/* Desktop Nav */}
             <nav className="hidden md:flex items-center gap-1">
+              <Button variant="ghost" size="icon" onClick={() => setIsDark((v) => !v)} className="hover:bg-muted" aria-label="Toggle dark mode">
+                {isDark ? <Sun className="h-5 w-5" /> : <Moon className="h-5 w-5" />}
+              </Button>
               {user ? (
                 <>
                   <Button variant="ghost" size="icon" onClick={() => navigate("/wishlist")} className="hover:bg-muted">
