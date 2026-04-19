@@ -1,7 +1,7 @@
 import { ReactNode, useState, useEffect } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
-import { ShoppingCart, Heart, User, Menu, X, Search, Shield, Store, LogOut } from "lucide-react";
+import { ShoppingCart, Heart, User, Menu, X, Search, Shield, Store, LogOut, Moon, Sun } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { toast } from "sonner";
@@ -14,6 +14,17 @@ export default function Layout({ children }: { children: ReactNode }) {
   const [searchQuery, setSearchQuery] = useState("");
   const [subscribeEmail, setSubscribeEmail] = useState("");
   const [isAdmin, setIsAdmin] = useState(false);
+  const [isDark, setIsDark] = useState(() => {
+    if (typeof window === "undefined") return false;
+    const saved = localStorage.getItem("theme");
+    if (saved) return saved === "dark";
+    return window.matchMedia("(prefers-color-scheme: dark)").matches;
+  });
+
+  useEffect(() => {
+    document.documentElement.classList.toggle("dark", isDark);
+    localStorage.setItem("theme", isDark ? "dark" : "light");
+  }, [isDark]);
 
   useEffect(() => {
     if (user) {
@@ -71,6 +82,9 @@ export default function Layout({ children }: { children: ReactNode }) {
 
             {/* Desktop Nav */}
             <nav className="hidden md:flex items-center gap-1">
+              <Button variant="ghost" size="icon" onClick={() => setIsDark((v) => !v)} className="hover:bg-muted" aria-label="Toggle dark mode">
+                {isDark ? <Sun className="h-5 w-5" /> : <Moon className="h-5 w-5" />}
+              </Button>
               {user ? (
                 <>
                   <Button variant="ghost" size="icon" onClick={() => navigate("/wishlist")} className="hover:bg-muted">
@@ -102,9 +116,14 @@ export default function Layout({ children }: { children: ReactNode }) {
             </nav>
 
             {/* Mobile menu button */}
-            <Button variant="ghost" size="icon" className="md:hidden" onClick={() => setMobileMenuOpen(!mobileMenuOpen)}>
-              {mobileMenuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
-            </Button>
+            <div className="md:hidden flex items-center gap-1">
+              <Button variant="ghost" size="icon" onClick={() => setIsDark((v) => !v)} aria-label="Toggle dark mode">
+                {isDark ? <Sun className="h-5 w-5" /> : <Moon className="h-5 w-5" />}
+              </Button>
+              <Button variant="ghost" size="icon" onClick={() => setMobileMenuOpen(!mobileMenuOpen)}>
+                {mobileMenuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+              </Button>
+            </div>
           </div>
 
           {/* Mobile menu */}
