@@ -1,7 +1,7 @@
 import { ReactNode, useState, useEffect } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
-import { ShoppingCart, Heart, User, Menu, X, Search, Shield, Store, LogOut } from "lucide-react";
+import { ShoppingCart, Heart, User, Menu, X, Search, Shield, Store, LogOut, Moon, Sun } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { toast } from "sonner";
