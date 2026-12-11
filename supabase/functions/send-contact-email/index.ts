@@ -1,4 +1,5 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
+import { parseContactPayload } from "./contact-input.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -11,10 +12,10 @@ serve(async (req) => {
   }
 
   try {
-    const { name, email, subject, message } = await req.json();
-
-    if (!name || !email || !subject || !message) {
-      return new Response(JSON.stringify({ error: "All fields are required" }), {
+    const body = await req.json().catch(() => null);
+    const payload = parseContactPayload(body);
+    if (!payload) {
+      return new Response(JSON.stringify({ error: "Enter valid contact details and a message within the allowed length." }), {
         status: 400,
         headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
@@ -29,12 +30,7 @@ serve(async (req) => {
     const client = supabaseAdmin.createClient(SUPABASE_URL, SERVICE_ROLE_KEY);
 
     // Insert into a contact_messages table (we'll create it)
-    await client.from("contact_messages").insert({
-      name,
-      email,
-      subject,
-      message,
-    });
+    await client.from("contact_messages").insert(payload);
 
     // Send email notification using fetch to an SMTP relay or mailto
     // For now, we use a simple approach: store the message and notify via the Supabase dashboard

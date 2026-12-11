@@ -1,0 +1,3 @@
+- [x] Review only the selected security findings and current access rules.
+- [x] Apply the selected auth, database, storage, and contact-input fixes.
+- [x] Verify the resulting access rules and marketplace display, then update selected finding statuses.

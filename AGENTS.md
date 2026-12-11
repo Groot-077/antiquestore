@@ -1,0 +1,2 @@
+- Keep public seller and review display data behind narrowly projected database views, while direct profile and review access remains owner-scoped; this prevents private contact details and author identifiers from being exposed.
+- Keep contact-form parsing in a pure helper with Deno tests before any privileged insert; this makes public input limits verifiable without invoking the live endpoint.

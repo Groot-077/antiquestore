@@ -35,14 +35,15 @@ export default function ProductDetail() {
     const { data } = await supabase.from("products").select("*, categories(name)").eq("id", id).single();
     setProduct(data);
     if (data) {
-      const { data: sellerData } = await supabase.from("profiles").select("*").eq("id", data.seller_id).single();
+      const { data: sellerData } = await supabase.from("public_profiles").select("display_name, city").eq("id", data.seller_id).maybeSingle();
       setSeller(sellerData);
     }
     setLoading(false);
   }
 
   async function fetchReviews() {
-    const { data } = await supabase.from("reviews").select("*, profiles(display_name)").eq("product_id", id).order("created_at", { ascending: false });
+    if (!id) return;
+    const { data } = await supabase.from("public_reviews").select("id, product_id, rating, comment, created_at, display_name").eq("product_id", id).order("created_at", { ascending: false });
     setReviews(data || []);
   }
 
@@ -196,7 +197,7 @@ export default function ProductDetail() {
               {reviews.map((r) => (
                 <div key={r.id} className="p-4 rounded-xl bg-card border border-border space-y-2">
                   <div className="flex items-center justify-between">
-                    <p className="font-medium text-sm">{r.profiles?.display_name || "Anonymous"}</p>
+                    <p className="font-medium text-sm">{r.display_name || "Anonymous"}</p>
                     <span className="text-xs text-muted-foreground">{new Date(r.created_at).toLocaleDateString()}</span>
                   </div>
                   <StarRating rating={r.rating} size="sm" />
